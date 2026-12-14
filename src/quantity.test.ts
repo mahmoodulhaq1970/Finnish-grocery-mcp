@@ -57,6 +57,11 @@ describe("parseQuantity", () => {
     expect(parseQuantity("2 stk")).toEqual({ amount: 2, unit: "stk" });
   });
 
+  it("parses Finnish kpl and Swedish st as pieces", () => {
+    expect(parseQuantity("3 kpl")).toEqual({ amount: 3, unit: "stk" });
+    expect(parseQuantity("1 st")).toEqual({ amount: 1, unit: "stk" });
+  });
+
   it("parses cl", () => {
     expect(parseQuantity("33 cl")).toEqual({ amount: 330, unit: "ml" });
   });

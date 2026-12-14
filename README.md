@@ -52,6 +52,39 @@ Tell the assistant what you already have at home. Those items get skipped in sho
 
 Record what you cooked and what you spent. The planner keeps track so you don't end up eating lasagne every Tuesday.
 
+## Bargain Troll: the web app (phone and laptop)
+
+**Bargain Troll** is the browser version, made for Finland and usable in English or Finnish (Suomi). It picks the language from the browser and has a switch in the header. In English it also explains Finnish shelf and flyer names: recipes, ingredients and offers get a "≈" English line, and English searches such as "chicken" or "minced meat" look up the Finnish word the flyers use (`web/src/glossary.ts`).
+
+The same deal matching, recipe scoring and week planning also run as a web app in any browser, with no MCP client needed. Open it on your phone and choose **Add to Home Screen** to use it like an app.
+
+- **Deals**: search this week's offers, sort by price, €/kg or saving, and open any chain's flyer.
+- **Plan**: the cheapest varied set of dinners for 2 to 7 days, with swaps and per-ingredient matches.
+- **Recipes**: 24 Finnish starter recipes (32 Danish for Denmark). Add, edit and delete your own.
+- **List**: a shopping list grouped by store with pack sizes, leftovers, offers about to end, and tick-off.
+- **Settings**: country, household size, your stores, diet exclusions, pantry, and backup and restore.
+
+Everything you enter stays in your browser's storage. The only requests leave for the Tjek flyer API.
+
+### Build and publish
+
+```bash
+npm install
+npm run build:web     # writes docs/index.html plus icons, manifest, service worker
+```
+
+**Vercel (recommended).** Import the repo at [vercel.com/new](https://vercel.com/new) and keep the defaults: `vercel.json` sets the build (`npm run build:web`) and the output folder (`docs`). Every push to `main` redeploys. `vercel.json` also relays `/tjek/*` to the Tjek API on your own domain and caches it on Vercel's CDN for 15 minutes. The app calls its own site, so cross-site browser blocks can't stop it, and repeated searches come back faster.
+
+**GitHub Pages.** In the repo's **Settings → Pages**, set **Source** to "Deploy from a branch", and choose `main` and `/docs`. The app is then at `https://<user>.github.io/<repo>/`. There is no relay there, so the app calls the Tjek API directly.
+
+**One file.** `npm run build:web` also writes `dist-web/Bargain-Troll.html`, the whole app in a single file that opens straight from disk.
+
+The app picks its route by itself: your own relay if Settings → Deal service names one, else the `/tjek` relay if the site has it, else the API directly.
+
+The web code lives in `web/`. `web/build.mjs` bundles the server's own `src/api.ts`, `src/scoring.ts`, `src/quantity.ts`, `src/week-planner.ts` and `src/locales.ts`, and swaps only the Node HTTP layer for `web/src/http.ts`. A fix to matching or planning therefore reaches both the MCP server and the web app.
+
+Outside Vercel, if browsers are ever refused by the flyer API, deploy `web/proxy-worker.js` as a free Cloudflare Worker and enter its URL under **Settings → Deal service** in the app.
+
 ## Supported stores
 
 **Denmark:** Netto, Meny, Lidl, REMA 1000, Foetex, Bilka, Spar, Kvickly, 365discount
