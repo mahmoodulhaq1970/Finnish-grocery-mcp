@@ -19,6 +19,9 @@ const UNIT_CONVERSIONS: Record<string, { base: string; factor: number }> = {
   dl: { base: "ml", factor: 100 },
   l: { base: "ml", factor: 1000 },
   stk: { base: "stk", factor: 1 },
+  // Finnish "kappale" (piece), Swedish/Norwegian "st".
+  kpl: { base: "stk", factor: 1 },
+  st: { base: "stk", factor: 1 },
 };
 
 /**
