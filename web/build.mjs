@@ -41,7 +41,17 @@ const html = (await readFile(path.join(root, "web/index.html"), "utf8")).replace
 );
 await mkdir(out, { recursive: true });
 await writeFile(path.join(out, "index.html"), html);
-for (const f of ["manifest.webmanifest", "sw.js", "icon-180.png", "icon-192.png", "icon-512.png", ".nojekyll"]) {
+for (const f of [
+  "manifest.webmanifest",
+  "sw.js",
+  "icon-180.png",
+  "icon-192.png",
+  "icon-512.png",
+  "favicon.svg",
+  "favicon.ico",
+  "favicon-32.png",
+  ".nojekyll",
+]) {
   await copyFile(path.join(root, "web/static", f), path.join(out, f));
 }
 console.log(`docs/index.html ${(html.length / 1024).toFixed(0)} KB`);
@@ -49,10 +59,11 @@ console.log(`docs/index.html ${(html.length / 1024).toFixed(0)} KB`);
 // Standalone single file: icons inlined, no manifest or service worker
 // (neither works from a file opened straight from disk).
 const icon = `data:image/webp;base64,${(await readFile(path.join(root, "web/static/icon-256.webp"))).toString("base64")}`;
+const favicon = `data:image/svg+xml;base64,${(await readFile(path.join(root, "web/static/favicon.svg"))).toString("base64")}`;
 const single = html
   .replace(/<link rel="manifest"[^>]*>\n?/, "")
-  .replace(/<link rel="(icon|apple-touch-icon)"[^>]*>\n?/g, "")
-  .replace("<title>", `<link rel="icon" href="${icon}">\n<title>`)
+  .replace(/<link rel="(icon|alternate icon|apple-touch-icon)"[^>]*>\n?/g, "")
+  .replace("<title>", `<link rel="icon" type="image/svg+xml" href="${favicon}">\n<title>`)
   .replaceAll('src="icon-192.png"', `src="${icon}"`)
   .replace(/src=\\?"icon-512\.png\\?"/g, (m) => m.replace("icon-512.png", icon));
 await writeFile(path.join(root, "dist-web", "Bargain-Troll.html"), single).catch(async () => {
