@@ -477,7 +477,7 @@ function viewPlan() {
   else if (S.planErr) out = errorText(S.planErr);
   if (!busy && plan) {
     out += `<section class="psum">
-     <div><p class="mute small" style="margin:0">${esc(T.basket(plan.days.length, d.people))}</p><p class="big">${esc(price(plan.total))}</p>${plan.shared > 0 ? `<p class="small mute" style="margin:0">${esc(T.sharedSave(price(plan.shared)))}</p>` : ""}</div>
+     <div><p class="mute small" style="margin:0">${esc(T.basket(plan.days.length, d.people))}</p><p class="big">${esc(price(plan.total))}</p>${plan.shared > 0 ? `<p class="small mute" style="margin:0">${esc(T.sharedSave(price(plan.shared)))}</p>` : ""}<p class="small mute" style="margin:4px 0 0">${esc(T.basketNote)}</p></div>
      <button class="btn pri" id="mklist" ${S.planRecipes ? "" : "disabled"}>${esc(T.makeList)}</button>
     </section>
     ${S.planRecipes ? "" : `<p class="small mute">${esc(T.savedPlan(shortDate(plan.createdAt)))}</p>`}
