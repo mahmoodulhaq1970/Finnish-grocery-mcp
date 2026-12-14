@@ -38,6 +38,11 @@ export interface BatchDealSearch extends CountryScope {
   dealerIds?: string[];
 }
 
+/** Largest page the Tjek API accepts; anything above it is a 400 PAGINATION_INVALID_LIMIT. */
+export const API_MAX_LIMIT = 100;
+
+const pageSize = (n: number) => String(Math.min(Math.max(1, Math.floor(n)), API_MAX_LIMIT));
+
 export interface StoreOffersQuery {
   dealerId: string;
   limit?: number;
@@ -67,10 +72,11 @@ export async function searchDeals(search: DealSearch): Promise<Offer[]> {
   const country = search.country ?? "DK";
   const limit = search.limit ?? 20;
 
-  // Request extra to compensate for filtering non-matching results
+  // Request extra to compensate for filtering non-matching results, but never
+  // past the API's page cap: limit 48 asked for 144 and the API refused it.
   const params = new URLSearchParams({
     query: search.query,
-    limit: String(limit * 3),
+    limit: pageSize(limit * 3),
     country_id: country,
   });
   if (search.dealerIds?.length) params.set("dealer_ids", search.dealerIds.join(","));
@@ -99,7 +105,7 @@ export async function searchDeals(search: DealSearch): Promise<Offer[]> {
 export async function getStoreOffers(query: StoreOffersQuery): Promise<Offer[]> {
   const params = new URLSearchParams({
     dealer_id: query.dealerId,
-    limit: String(query.limit ?? 50),
+    limit: pageSize(query.limit ?? 50),
   });
   const raw = await fetchJson<RawOffer[]>(`${BASE_URL}/offers?${params}`);
   return raw.map(parseOffer);

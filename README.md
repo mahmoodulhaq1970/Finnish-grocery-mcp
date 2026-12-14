@@ -54,6 +54,8 @@ Record what you cooked and what you spent. The planner keeps track so you don't 
 
 ## Bargain Troll: the web app (phone and laptop)
 
+**Live at [bargain-troll.vercel.app](https://bargain-troll.vercel.app).**
+
 **Bargain Troll** is the browser version, made for Finland and usable in English or Finnish (Suomi). It picks the language from the browser and has a switch in the header. In English it also explains Finnish shelf and flyer names: recipes, ingredients and offers get a "≈" English line, and English searches such as "chicken" or "minced meat" look up the Finnish word the flyers use (`web/src/glossary.ts`).
 
 The same deal matching, recipe scoring and week planning also run as a web app in any browser, with no MCP client needed. Open it on your phone and choose **Add to Home Screen** to use it like an app.
