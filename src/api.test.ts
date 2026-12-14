@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { searchDeals, searchDealsBatch } from "./api.js";
+import { getStoreOffers, searchDeals, searchDealsBatch } from "./api.js";
 
 // Records every requested URL and answers each with an empty offer list.
 function stubFetch(): string[] {
@@ -37,6 +37,26 @@ describe("searchDeals dealer filter", () => {
     await searchDealsBatch({ queries: ["løg", "kylling"], country: "SE", dealerIds: ["11deC"] });
     expect(urls).toHaveLength(2);
     for (const u of urls) expect(new URL(u).searchParams.get("dealer_ids")).toBe("11deC");
+  });
+});
+
+describe("searchDeals page size", () => {
+  it("overfetches three times the limit for small limits", async () => {
+    const urls = stubFetch();
+    await searchDeals({ query: "maito", country: "FI", limit: 20 });
+    expect(new URL(urls[0]).searchParams.get("limit")).toBe("60");
+  });
+
+  it("never asks the API for more than 100, its maximum", async () => {
+    const urls = stubFetch();
+    await searchDeals({ query: "broileri", country: "FI", limit: 48 });
+    expect(new URL(urls[0]).searchParams.get("limit")).toBe("100");
+  });
+
+  it("caps a store's offer list at 100 too", async () => {
+    const urls = stubFetch();
+    await getStoreOffers({ dealerId: "d8ccs8", limit: 250 });
+    expect(new URL(urls[0]).searchParams.get("limit")).toBe("100");
   });
 });
 
